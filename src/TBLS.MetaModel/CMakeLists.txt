@@ -1,0 +1,1 @@
+add_library(meta_metamodel INTERFACE)
