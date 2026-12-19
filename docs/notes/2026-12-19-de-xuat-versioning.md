@@ -2,7 +2,7 @@
 
 **Ghi lúc:** 2026-12-19 03:55 CST, trong phiên chat giữa chủ dự án và Claude bắt đầu ngày 18/12.
 
-Ghi chú trước là [2026-12-18-versioning.md](2026-12-18-versioning.md).
+Ghi chú trước là [2026-12-18-metaform-lazy.md](2026-12-18-metaform-lazy.md).
 
 **Trạng thái: đề xuất, chưa duyệt toàn bộ.** Chủ dự án tương đối đồng ý với ý tưởng chung, nhưng nhiều điểm
 vẫn chưa được duyệt. Mục 1 ghi những gì đã chốt. Mọi phần còn lại là đề xuất của Claude. Tên quan hệ như
@@ -106,7 +106,7 @@ mục không bị bỏ. Text của `f` ở vₖ có được bằng cách áp ng
 
 ## 4. Chỗ khác với các ghi chú trước
 
-Với [2026-12-18-versioning.md](2026-12-18-versioning.md):
+Với ghi chú versioning ngày 18/12 (`2026-12-18-versioning.md`, đã xoá, còn trong commit `3d9cec5`):
 
 - Mục 3 (versioning của file bằng diff, số phiên bản và timestamp) được giữ nguyên.
 - Mục 4 ghi lịch sử mệnh đề thành bản ghi, là dữ liệu của cơ chế. Trong đề xuất này, lịch sử là fact nằm trong
