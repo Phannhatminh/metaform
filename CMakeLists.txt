@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(MetaRebuild LANGUAGES CXX)
+project(Metaform LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -27,4 +27,4 @@ endfunction()
 # a library target that has no source files yet.
 add_subdirectory(src/TBLS.Core)
 add_subdirectory(src/TBLS.MetaModel)
-add_subdirectory(src/TBLS.Entities)
+add_subdirectory(src/TBLS.Ontology)

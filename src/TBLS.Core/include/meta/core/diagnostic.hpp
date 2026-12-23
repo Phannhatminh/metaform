@@ -2,8 +2,8 @@
 #include <optional>
 #include <string>
 
-#include "meta/core/ErrorCode.hpp"
-#include "meta/core/SourceLocation.hpp"
+#include "meta/core/errorcode.hpp"
+#include "meta/core/sourcelocation.hpp"
 
 namespace meta::core {
 

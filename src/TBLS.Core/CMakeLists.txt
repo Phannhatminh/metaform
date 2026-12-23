@@ -1,6 +1,6 @@
 add_library(meta_core STATIC
-  src/ErrorCode.cpp
-  src/MetaError.cpp
+  src/errorcode.cpp
+  src/metaerror.cpp
 )
 target_include_directories(meta_core PUBLIC include)
 
@@ -9,4 +9,4 @@ target_include_directories(meta_core PUBLIC include)
 add_library(meta_testing INTERFACE)
 target_include_directories(meta_testing INTERFACE testing/include)
 
-meta_add_test(NAME DiagnosticTests SOURCE tests/DiagnosticTests.cpp LINK meta_core meta_testing)
+meta_add_test(NAME DiagnosticTests SOURCE tests/diagnostictests.cpp LINK meta_core meta_testing)

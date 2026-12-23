@@ -2,7 +2,7 @@
 #include <exception>
 #include <string>
 
-#include "meta/core/Diagnostic.hpp"
+#include "meta/core/diagnostic.hpp"
 
 namespace meta::core {
 

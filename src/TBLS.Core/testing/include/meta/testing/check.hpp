@@ -2,7 +2,7 @@
 #include <exception>
 #include <iostream>
 
-#include "meta/core/MetaError.hpp"
+#include "meta/core/metaerror.hpp"
 
 // Checks shared by the tests of every layer. A test is a function named
 // Method_Scenario_ExpectedResult; main runs each one with META_RUN and returns meta::testing::finish().
