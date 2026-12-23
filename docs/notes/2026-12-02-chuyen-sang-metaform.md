@@ -1,10 +1,10 @@
-# Ghi chú bàn giao công việc 2026-12-02 — chuyển sang self_rebuild
+# Ghi chú bàn giao công việc 2026-12-02 — chuyển sang metaform
 
 ## Note for Claude in the next session
 
 23:45, Dec 2nd
 
-- Dự án được chuyển từ `rebuild` sang `self_rebuild`. Phần đang làm ở `rebuild` là context
+- Dự án được chuyển từ `rebuild` sang `metaform`. Phần đang làm ở `rebuild` là context
   để đọc tiếp, không phải bản phải giữ nguyên.
 - Mình sẽ design runtime.
 - Điểm giống nhau giữa dự án này và BMMDL (`mudop-core`) nằm ở lõi tư tưởng mô tả kiến thức,

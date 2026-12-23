@@ -6,7 +6,7 @@ Ghi chú này chép lại một **đề xuất** của Claude, được đưa ra
 Đề xuất này không phải quyết định. Chủ dự án có thể giữ, sửa hoặc bỏ bất kỳ phần nào. Mỗi phần đều ghi
 rõ nó dựa trên nền giả định nào.
 
-Ghi chú trước là [2026-12-02-chuyen-sang-self-rebuild.md](2026-12-02-chuyen-sang-self-rebuild.md).
+Ghi chú trước là [2026-12-02-chuyen-sang-metaform.md](2026-12-02-chuyen-sang-metaform.md).
 
 ## 1. Bối cảnh đã chốt trong phiên 03/12
 

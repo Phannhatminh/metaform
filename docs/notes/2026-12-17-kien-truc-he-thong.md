@@ -169,7 +169,7 @@ lần theo các dòng `import` tới hết, rồi đọc từ module không ph�
 
 **Giữa các mệnh đề: kết luận dựa vào đâu.** Runtime tự ghi mức này mỗi khi áp luật. Mỗi mệnh đề trong tập được
 phép áp dụng được ghi kèm **mọi** lý do khiến nó có mặt ở đó. Quyết định này đã có ở bản `rebuild`, và chủ dự án
-giữ lại cho `self_rebuild`. Khi một mệnh đề đổi hoặc bị bỏ, các lý do dựa vào nó mất hiệu lực. Một kết luận không
+giữ lại cho `metaform`. Khi một mệnh đề đổi hoặc bị bỏ, các lý do dựa vào nó mất hiệu lực. Một kết luận không
 còn lý do nào thì không được áp dụng nữa. Một kết luận còn ít nhất một lý do thì vẫn đứng.
 
 **Giữa các không gian: đang dựa vào bản nào.** Mỗi không gian ghi nó đang dùng bản nào của không gian bao ngoài.
