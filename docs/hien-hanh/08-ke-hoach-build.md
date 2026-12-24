@@ -1,6 +1,6 @@
 # 08. Hiện trạng và kế hoạch build
 
-Hiện trạng tới ngày 22/12/2026. Thư mục dự án là `metaform/metaform`, C++20, CMake.
+Hiện trạng tới ngày 23/12/2026. Thư mục dự án là `metaform/metaform`, C++20, CMake.
 
 ## Hiện trạng
 
@@ -13,11 +13,13 @@ Hiện trạng tới ngày 22/12/2026. Thư mục dự án là `metaform/metafor
 
 Build sạch với `-Wall -Wextra -Wpedantic -Werror`, và 3/3 chương trình test pass.
 
-## Việc tiếp theo: framework lập luận
+## Framework lập luận
 
-Chủ dự án quyết ngày 22/12, chưa bắt đầu:
+Chủ dự án quyết ngày 22/12. Bước 1 đã xong ngày 23/12, bước 2 và 3 chưa bắt đầu:
 
 1. Gom toàn bộ các luồng lập luận được mô tả ở những bản trước của hệ thống. Chỉ lấy phần lập luận thuần tuý.
+   **Xong:** 111 ca trong [docs/ca-nhan-thuc](../ca-nhan-thuc/README.md), kèm
+   [86 đoạn chưa chắc](../ca-nhan-thuc/chua-chac.md) có phải ca không.
 2. Rút chúng ra thành một framework.
 3. Build bản này dựa trên framework đó, từng mảnh một.
 

@@ -1,6 +1,6 @@
 # Bộ tài liệu hiện hành của Metaform
 
-**Cập nhật lúc:** 2026-12-22 13:49 CST. Claude gom từ toàn bộ ghi chú trong [docs/notes](../notes/) theo yêu cầu của chủ dự án.
+**Cập nhật lúc:** 2026-12-23 18:07 CST. Claude gom từ toàn bộ ghi chú trong [docs/notes](../notes/) theo yêu cầu của chủ dự án.
 
 Các ghi chú được viết qua nhiều phiên bản của dự án, nên có nhiều chỗ đã bị thay. Bộ này chỉ ghi những gì **đang đúng**.
 Ghi chú cũ được giữ nguyên để tra lịch sử, kể cả [bản tổng hợp 22/12](../notes/2026-12-22-tong-hop.md). Khi ghi chú và bộ này nói khác nhau thì theo bộ này.
