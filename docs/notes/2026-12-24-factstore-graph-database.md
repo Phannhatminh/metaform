@@ -205,6 +205,17 @@ CREATE REL TABLE Component(FROM Entity TO Entity, position INT64);
 `F` đã được ghi hai lần, vì `R1` và vì `R2`, thì xoá `R1` có mất `F` không? Claude nghiêng về không mất, vì luồng từ `R2` đến `F` đã có thật
 trong `Log`. Để tới lúc làm `Log`.
 
+## 9. Chủ dự án chốt thêm, cùng ngày
+
+Ba điểm này thay cho chỗ ghi (đề xuất) hoặc còn mở ở các mục trên. Thiết kế cụ thể và cách làm thì **chưa bàn**.
+
+- Muốn ghi `x ∈ S` thì bắt buộc phải có `S ∈ SET` trước (mục 4).
+- Graph database là LadybugDB (mục 7).
+- `F` đã được ghi vì cả `R1` lẫn `R2`, thì xoá `R1` chưa làm mất `F` (mục 8).
+
+**`FactStore` là interface.** Chủ dự án nói `FactStore` chỉ là nơi lưu các fact, còn lưu bằng graph hay ma trận là chuyện implementation, và
+code phải thể hiện đúng tinh thần đó. Vì vậy class ở mục 6 được tách thành interface `FactStore` và bản cài đặt `AdjacencyFactStore`.
+
 ## Nguồn tra cứu
 
 - LadybugDB: [transaction](https://docs.ladybugdb.com/cypher/transaction), [concurrency](https://docs.ladybugdb.com/concurrency/),

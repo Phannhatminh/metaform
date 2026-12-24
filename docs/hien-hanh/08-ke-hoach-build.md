@@ -15,14 +15,22 @@ Build sạch với `-Wall -Wextra -Wpedantic -Werror`, và 8/8 chương trình t
 
 ## Thứ tự
 
-Chủ dự án quyết ngày 23/12:
+Chủ dự án quyết ngày 23/12, và ngày 24/12 thêm hai việc chạy song song:
 
 1. `TBLS.MetaModel`: **xong**
 2. `TBLS.Ontology`, làm cho xong: `EntityStore`, `FactStore`, `Applicable`, `Log`. Statement dạng AST làm luôn trong lúc làm
    `Applicable`, vì statement là entity
 3. Persistence cùng các adapter, Runtime và Versioning
-4. Framework lập luận
-5. API, Compiler, Inference Engine
+4. API, Compiler, Inference Engine
+
+**Song song với các bước trên:**
+
+- **[Framework lập luận](#framework-lập-luận).** Nó rút từ các ca nên không phải chờ code. Cần xong trước Inference Engine, vì nó cho biết
+  Inference phải kiểm được những kiểu lập luận nào **(đề xuất)**.
+- **Review bộ test.** Học **cách** xây requirement và xây test từ K ontology và Mudop, chứ không phải lấy requirement hay test của họ (chủ dự án
+  nói 24/12). Đã đọc cách làm của cả hai và rút ra một framework **(đề xuất)**, ở
+  [ghi chú 24/12](../notes/2026-12-24-cach-xay-requirement-va-test.md). Cách K dựng bản đặc tả
+  ở [ghi chú riêng](../notes/2026-12-24-cach-k-dung-dac-ta.md). Chưa review bộ test của Metaform.
 
 ## `TBLS.MetaModel`: xong
 
@@ -63,7 +71,8 @@ So với kho trong `rebuild`:
 
 ## `FactStore`: xong
 
-Fact là một cặp hai `EntityId`, giữ trong hai bảng băm tra theo hai chiều:
+`FactStore` chỉ là nơi lưu các fact. Lưu bằng graph, ma trận hay cách khác là chuyện của bản cài đặt (chủ dự án nói 24/12). Vì vậy nó là một
+interface, và các phần khác chỉ biết interface này:
 
 ```cpp
 struct Fact {
@@ -73,23 +82,26 @@ struct Fact {
 
 class FactStore {
  public:
-  explicit FactStore(const EntityStore& entities);
+  virtual bool add(Fact fact) = 0;             // true nếu fact mới, false nếu đã có
+  virtual bool remove(Fact fact) = 0;          // true nếu đã xoá, false nếu vốn không có
+  virtual bool contains(Fact fact) const = 0;
 
-  bool add(Fact fact);                 // true nếu fact mới, false nếu đã có
-  bool remove(Fact fact);              // true nếu đã xoá, false nếu vốn không có
-  bool contains(Fact fact) const;
-
-  std::vector<EntityId> members(EntityId set) const;
-  std::vector<EntityId> sets(EntityId element) const;
+  virtual std::vector<EntityId> members(EntityId set) const = 0;
+  virtual std::vector<EntityId> sets(EntityId element) const = 0;
 };
 ```
 
+Mọi bản cài đặt phải giữ các quy tắc sau, và phải qua cùng một bộ test:
+
 - Một fact chỉ có một bản. Thêm lần nữa thì kho không đổi.
 - `add` gặp id không có trong `EntityStore` thì báo `ENT002`, và kho giữ nguyên.
-- Hai bảng luôn khớp nhau. `add` hỏng giữa chừng thì hoàn lại cả hai.
 - Kho không tự suy ra gì, và không coi `thuộc_về` hay `Applicable` là đặc biệt.
 - Danh sách trả về xếp theo `EntityId`.
 - Kho không giữ lý do, không kiểm bước suy luận, và không tự khoá.
+
+Hiện có một bản cài đặt là **`AdjacencyFactStore`**: hai bảng băm tra theo hai chiều, luôn khớp nhau. Thêm, xoá và tra một fact đều là O(1)
+trung bình. `Ontology` dùng bản này nếu không được bảo dùng bản khác. Thêm một bản mới thì không phải sửa `Ontology`, `Graph` hay chỗ nào
+dùng `FactStore`.
 
 ## `Graph`: xong
 

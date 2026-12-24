@@ -75,7 +75,7 @@ Runtime làm công việc giống `PlatformRuntime` của BMMDL.
 |---|---|---|
 | `EntityStore` | Có những entity nào, gồm cả statement và chính `Applicable` | `A`, `GiámĐốc`, `ĐượcKý`, `Applicable`, luật `s` |
 | `TupleIndex`, nằm trong `EntityStore` | Tìm Tuple theo thành phần, để cùng thành phần và cùng thứ tự thì không tạo trùng | |
-| `FactStore` | Có những fact nào, dạng `x ∈ S` | `A ∈ GiámĐốc`, `s ∈ Applicable` |
+| `FactStore` | Có những fact nào, dạng `x ∈ S`. Là interface, cách lưu nằm ở bản cài đặt | `A ∈ GiámĐốc`, `s ∈ Applicable` |
 | `Graph` | Không giữ gì. Đọc `EntityStore` và `FactStore` như một graph | `Alice ──∈──▶ Human` |
 | `Log` | Các thao tác ghi, kèm lý do | ghi `A ∈ ĐượcKý`, vì luật `s` và `A ∈ GiámĐốc` |
 
@@ -131,8 +131,8 @@ Agent hỏi API, API hỏi Runtime, Runtime đọc Ontology rồi trả lời. N
 Mọi lần ghi đi cùng một đường, dù đến từ agent hay từ file:
 
 1. Runtime giữ khoá ghi của Ontology đó. Mỗi Ontology có khoá riêng, và mỗi lúc chỉ một lần ghi được chạy.
-2. Inference kiểm. Sai thì báo lỗi, dừng. Điều kiện `S ∈ SET` ở [tài liệu 03](03-khong-gian-va-entity.md#entity-dựng-sẵn) cũng
-   được kiểm ở đây, trước khi ghi database **(đề xuất)**.
+2. Inference kiểm. Sai thì báo lỗi, dừng. Điều kiện `S ∈ SET` ở [tài liệu 03](03-khong-gian-va-entity.md#entity-dựng-sẵn) đã
+   chốt. Kiểm nó ở bước này, trước khi ghi database, là **(đề xuất)**.
 3. Persistence ghi database trong một transaction. Lỗi thì dừng.
 4. Ontology nhận kết quả, rồi Runtime nhả khoá. Fact vào `FactStore`, thao tác kèm lý do vào `Log` **(đề xuất)**.
 
@@ -143,6 +143,9 @@ database chưa có. Cái giá là mỗi lần ghi phải chờ database. Cái gi
 một lần ghi thường tính bằng mili giây. Con số này chưa được đo.
 
 **Vì sao cần khoá.** Từ lúc kiểm tới lúc Ontology nhận kết quả, không được để một agent khác bỏ mất tiền đề vừa kiểm.
+
+**Tạo entity cũng qua khoá của Runtime**, kể cả khi agent đang làm nháp (chủ dự án chốt 24/12). `EntityStore` không tự khoá, nên hai agent tạo
+entity cùng lúc mà không có khoá thì có thể nhận trùng `EntityId`.
 
 ## Ba nguyên tắc
 
@@ -173,10 +176,12 @@ Persistence ──▶ DatabaseAdapter  (interface)
 
 Database nào được dùng thì chọn bằng cấu hình lúc khởi động. Thêm một database là viết thêm một adapter rồi build lại.
 
+**Graph database là LadybugDB** (chủ dự án chốt 24/12). Nó nhúng thẳng vào chương trình, có API C++, nhiều bên đọc và một bên ghi. Chưa tới
+1.0 nên phải ghim phiên bản. Chưa chạy thử.
+
 Những đề xuất chưa duyệt:
 
-- **LadybugDB (đề xuất).** Là graph database nhúng thẳng vào chương trình, có API C++, nhiều bên đọc và một bên ghi. Chưa tới 1.0 nên phải
-  ghim phiên bản. Làm adapter này trước, bản SQLite sau. Chưa chạy thử.
+- **Làm adapter của LadybugDB trước, bản SQLite sau (đề xuất).**
 - **Interface có hai việc (đề xuất).** `load` đọc hết lên lúc khởi động, `commit` ghi trọn một lần ghi hoặc không ghi gì. Lúc chạy, mọi
   câu hỏi được trả lời từ bộ nhớ.
 - **Mỗi không gian một database (đề xuất).**

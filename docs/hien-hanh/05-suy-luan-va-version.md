@@ -18,7 +18,8 @@ Lý do của `s ∈ Applicable` cũng được xử lý như của mọi fact kh
 
 **Xoá một lý do** thì fact được ghi bởi lý do đó bị xoá theo, vì luồng lập luận ra nó không còn hợp lệ. Giả sử `F` được ghi vì `R1`, và nó
 cũng đúng vì `R2`. Xoá `R1` thì `F` vẫn bị xoá. Muốn có lại `F` thì phải có luồng lập luận đi từ `R2` đến `F`.
-Còn khi `F` đã được ghi hai lần, vì cả `R1` lẫn `R2`, thì **(mở)**.
+
+Còn khi `F` đã được ghi vì cả `R1` lẫn `R2`, thì xoá `R1` chưa làm mất `F` (chủ dự án chốt 24/12). Thiết kế và cách làm thì chưa bàn.
 
 **Đặt giả định** là ghi fact đó ra rồi suy luận từ nó. Rút giả định thì những fact ghi vì nó mất theo.
 

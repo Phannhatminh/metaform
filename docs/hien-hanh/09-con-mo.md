@@ -5,8 +5,8 @@
 1. Có kiểu Value không, gồm những loại nào, là một kiểu có thẻ đánh dấu loại hay nhiều kiểu. Kèm theo là có cần kiểu Reference, trỏ tới thứ
    nằm ngoài hệ thống như một đoạn văn bản hay một URL, không (gợi ý của Claude ngày 03/12).
 2. Statement dạng AST gồm những loại nút nào, và khi nào hai statement là một. Tính lúc build.
-3. Tri thức nền như `And` và các luật logic có phải là file mà mỗi không gian tự import không. Kèm theo là có
-   bắt buộc `S ∈ SET` trước khi ghi `x ∈ S` không. Claude đề xuất ở [tài liệu 03](03-khong-gian-va-entity.md#entity-dựng-sẵn).
+3. Tri thức nền như `And` và các luật logic có phải là file mà mỗi không gian tự import không. *Đã chốt
+   24/12:* phải có `S ∈ SET` trước khi ghi `x ∈ S`. Còn mở là kiểm điều đó ở đâu, xem [tài liệu 03](03-khong-gian-va-entity.md#entity-dựng-sẵn).
 4. Entity lỡ tạo trong một lần compile bị từ chối thì xử lý thế nào.
 
 ## File và import
@@ -21,8 +21,7 @@
 
 10. Cú pháp của một bước suy luận và lý do của nó.
 11. Áp luật bằng thuật toán bên ngoài, hay bằng một hệ tiên đề trên AST trong ontology. Tính lúc build.
-12. `F` đã được ghi hai lần, vì `R1` và vì `R2`, thì xoá `R1` có làm mất `F` không. Claude nghiêng về không mất. Trả lời khi
-    làm `Log`.
+12. *Đã chốt 24/12:* `F` đã được ghi vì cả `R1` lẫn `R2` thì xoá `R1` chưa làm mất `F`. Còn mở là thiết kế và cách làm.
 13. Các bước chi tiết khi một file được sửa, gồm cả việc bước không hợp lệ trong chính `f` có làm cả lần sửa bị từ chối không.
 14. Version được ghi lại thế nào: ở `Log`, hay là fact trong ontology. Tri thức thêm qua API được version thế nào.
 15. Suy luận trên một version cũ chỉ được đọc, hay được ghi.
@@ -43,7 +42,9 @@
 
 ## Hệ thống
 
-24. *Đã chốt 24/12:* dùng graph database, qua `DatabaseAdapter`. Còn mở là dùng graph database nào (Claude đề xuất LadybugDB), và lưu thành
-    những loại đỉnh, loại cạnh nào.
+24. *Đã chốt 24/12:* dùng graph database LadybugDB, qua `DatabaseAdapter`. Còn mở là lưu thành những loại đỉnh, loại cạnh nào.
 25. Các thao tác cụ thể của API.
 26. Ai cấp mã không gian. Claude đề xuất Runtime.
+27. Nhiều agent cùng làm việc mà không dẫm chân nhau thì nháp hoạt động thế nào. *Đã chốt 24/12:* entity tạo trong nháp khác mọi entity tạo ở
+    ngoài nháp đó, xem [tài liệu 03](03-khong-gian-va-entity.md#entityid). Phần còn lại chưa làm.
+    Bước đầu tiên là xác định yêu cầu, theo [ghi chú 24/12](../notes/2026-12-24-nhieu-agent-yeu-cau.md) (chủ dự án chốt 24/12).
