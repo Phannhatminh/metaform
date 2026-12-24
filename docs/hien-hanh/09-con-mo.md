@@ -45,6 +45,5 @@
 24. *Đã chốt 24/12:* dùng graph database LadybugDB, qua `DatabaseAdapter`. Còn mở là lưu thành những loại đỉnh, loại cạnh nào.
 25. Các thao tác cụ thể của API.
 26. Ai cấp mã không gian. Claude đề xuất Runtime.
-27. Nhiều agent cùng làm việc mà không dẫm chân nhau thì nháp hoạt động thế nào. *Đã chốt 24/12:* entity tạo trong nháp khác mọi entity tạo ở
-    ngoài nháp đó, xem [tài liệu 03](03-khong-gian-va-entity.md#entityid). Phần còn lại chưa làm.
-    Bước đầu tiên là xác định yêu cầu, theo [ghi chú 24/12](../notes/2026-12-24-nhieu-agent-yeu-cau.md) (chủ dự án chốt 24/12).
+27. Làm thế nào để nhiều agent cùng làm việc trên ontology mà không dẫm vào chân nhau. Giải sau khi API và ngôn ngữ đã được thiết kế
+    (chủ dự án nói 24/12). Chưa có hướng nào đang được bàn.

@@ -144,9 +144,6 @@ một lần ghi thường tính bằng mili giây. Con số này chưa được 
 
 **Vì sao cần khoá.** Từ lúc kiểm tới lúc Ontology nhận kết quả, không được để một agent khác bỏ mất tiền đề vừa kiểm.
 
-**Tạo entity cũng qua khoá của Runtime**, kể cả khi agent đang làm nháp (chủ dự án chốt 24/12). `EntityStore` không tự khoá, nên hai agent tạo
-entity cùng lúc mà không có khoá thì có thể nhận trùng `EntityId`.
-
 ## Ba nguyên tắc
 
 - Chỉ Ontology giữ tri thức đang dùng. Các phần khác không giữ bản riêng.

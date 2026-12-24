@@ -110,8 +110,8 @@ Là cách các tầng khác trỏ tới một entity. Một số 64 bit gồm ha
 - Số 0 nghĩa là không có entity nào.
 - Hai `EntityId` bằng nhau khi và chỉ khi là cùng một entity.
 - Mã không gian giữ nguyên qua các lần chạy, nên một `EntityId` luôn trỏ tới cùng một entity.
-- Mọi entity của một không gian được tạo qua cùng một `EntityStore`, kể cả khi agent đang làm nháp. `declare` luôn tạo entity mới với một
-  số mới, nên entity tạo trong nháp này khác mọi entity tạo ở nháp khác hay ở ngoài (chủ dự án chốt 24/12).
+- Mọi entity của một không gian được tạo qua cùng một `EntityStore`. `declare` luôn tạo entity mới với một số mới
+  (chủ dự án chốt 24/12).
 - Runtime cấp mã không gian, và bảo đảm mỗi không gian chỉ được mở một lần **(đề xuất)**.
 
 ## Trong code
