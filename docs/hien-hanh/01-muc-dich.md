@@ -10,8 +10,9 @@ nghĩ, AI có thể tạo thêm entity để mô tả suy nghĩ của nó, chạ
 
 ## Metaform lazy
 
-Cơ chế không tự suy ra gì. Nó chỉ thực thi và kiểm những bước LLM viết ra. Khi tri thức bị sửa, cơ chế chỉ đánh dấu những kết
-luận không còn lý do. Kết luận mới thì LLM tự nghĩ và viết thêm.
+Cơ chế không tự suy ra gì. Nó chỉ thực thi và kiểm những bước LLM viết ra. Thêm một fact hay một luật mới thì chưa có gì được tính
+ra thêm: fact chỉ được ghi khi có luồng lập luận dẫn tới việc ghi nó. Khi một lý do bị xoá, fact được ghi bởi lý do đó mất theo.
+Kết luận mới thì LLM tự nghĩ và viết thêm. Chi tiết ở [tài liệu 05](05-suy-luan-va-version.md).
 
 ## Metaform mô tả trạng thái
 
@@ -59,4 +60,5 @@ Principle thì học từ BMMDL. Design pattern thì chủ dự án tự chọn 
 
 **Nguồn:** [02/12](../notes/2026-12-02-chuyen-sang-metaform.md), [03/12, hệ thống](../notes/2026-12-03-de-xuat-to-chuc-he-thong.md),
 [18/12, Mudop](../notes/2026-12-18-metaform-va-mudop.md), [18/12, lazy](../notes/2026-12-18-metaform-lazy.md),
-[18/12, import](../notes/2026-12-18-compile-va-import.md), [21/12, mtx](../notes/2026-12-21-ten-lenh-mtx.md).
+[18/12, import](../notes/2026-12-18-compile-va-import.md), [21/12, mtx](../notes/2026-12-21-ten-lenh-mtx.md),
+[23/12, FactStore](../notes/2026-12-23-factstore.md).

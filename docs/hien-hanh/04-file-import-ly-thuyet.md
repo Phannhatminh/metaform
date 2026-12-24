@@ -2,8 +2,10 @@
 
 ## File là đơn vị compile
 
-Một file khai báo các handle, đặt ra mệnh đề và luật, và viết các bước suy luận. Lệnh là `mtx`. Cú pháp và đuôi file thì
-**(mở)**; các ví dụ tạm dùng đuôi `.mfx`.
+Một file khai báo các handle, đặt ra mệnh đề và luật, và viết các bước suy luận. Lệnh là `mtx`, file có
+đuôi `.mtx`. Cú pháp thì **(mở)**.
+
+Ghi tri thức qua file thì lý do cũng nằm sẵn trên file.
 
 ## Handle
 
@@ -25,11 +27,13 @@ Trong code của `rebuild`, chữ "handle" lại chỉ `EntityId`. Ở Metaform 
 **Import là dùng chung, không phải chép text.** Mỗi file được compile đúng một lần và kết quả được lưu lại. Kết quả gồm:
 
 - các entity file đó tạo ra;
-- các mệnh đề và luật nó đặt ra;
+- các fact nó đặt ra, gồm cả việc đưa luật vào `Applicable`;
 - các định lý đã được kiểm.
 
 Import một file là dựa vào kết quả đó. File chưa được compile thì compile nó trước, đã compile thì dùng lại. Import cùng một file
 từ nhiều nơi, trực tiếp hay gián tiếp, đều trỏ về cùng một kết quả.
+
+**Import là ở tầng compile** (chủ dự án nói 23/12). Phải import một lý thuyết vào thì mới dùng được nó, và file mới compile được.
 
 **Import thấy bắc cầu.** Import một file thì thấy luôn mọi thứ file đó đã import, giống `#include` của C.
 
@@ -38,29 +42,29 @@ từ nhiều nơi, trực tiếp hay gián tiếp, đều trỏ về cùng một
 ### Vì sao không được là chép text
 
 ```
--- group.mfx
+-- group.mtx
 new GROUP
 Rule (assoc): for every G in GROUP, ...
 
--- abelian.mfx
-import group.mfx
+-- abelian.mtx
+import group.mtx
 new ABELIAN
 Rule (comm): for every G in ABELIAN, ...
 
--- ring.mfx
-import group.mfx
+-- ring.mtx
+import group.mtx
 ...
 
--- x.mfx
-import abelian.mfx
-import ring.mfx
+-- x.mtx
+import abelian.mtx
+import ring.mtx
 ```
 
-`x.mfx` tới được `group.mfx` theo hai đường. Nếu chép text, phần khai báo `GROUP` chạy hai lần và tạo ra hai `GROUP` khác nhau. C
+`x.mtx` tới được `group.mtx` theo hai đường. Nếu chép text, phần khai báo `GROUP` chạy hai lần và tạo ra hai `GROUP` khác nhau. C
 gặp chuyện này thì compiler báo `redefinition`. Bản V cũ thì lặng lẽ tạo entity mới. Import dùng chung kết quả bỏ hẳn khả năng
 chạy lại, và lỗi "tạo handle đã có" bắt nốt trường hợp khai báo trùng.
 
-Vì import thấy bắc cầu, `x.mfx` chỉ cần import `abelian.mfx` là đã viết được `GROUP` và dùng được luật `(assoc)`.
+Vì import thấy bắc cầu, `x.mtx` chỉ cần import `abelian.mtx` là đã viết được `GROUP` và dùng được luật `(assoc)`.
 
 ### Khi hai không gian cùng import một file
 

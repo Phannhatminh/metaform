@@ -6,6 +6,7 @@ chỉnh".
 **Cách đọc**
 
 - `x ∈ S`: x thuộc S. `(x, a, a') ∈ Projection`: a' là hình dung của x về a. Xem [tài liệu 06](06-goc-nhin.md).
+- "`GROUP` là một tập" là fact `GROUP ∈ SET`. Xem [tài liệu 03](03-khong-gian-va-entity.md).
 - Dòng bắt đầu bằng `--` là chú thích. Sau "vì" là lý do của một kết luận.
 - **(thêm)**: phần Claude điền cho đủ, không có trong ghi chú gốc.
 - Cú pháp chỉ để minh hoạ.
@@ -46,7 +47,7 @@ Z6 ∈ GROUP
 
 **Bản hoàn chỉnh:**
 ```
--- ===== group.mfx =====
+-- ===== group.mtx =====
 GROUP là một tập
 
 (assoc)     với mọi G ∈ GROUP, với mọi a, b, c ∈ Carrier(G):
@@ -63,16 +64,16 @@ GROUP là một tập
 (unique identity)  định lý, đã chứng minh sẵn:
             mọi G ∈ GROUP chỉ có một phần tử đơn vị
 
--- ===== abelian.mfx =====
-import group.mfx
+-- ===== abelian.mtx =====
+import group.mtx
 ABELIAN là một tập
 ABELIAN ⊆ GROUP                                                -- (thêm)
 
 (comm)      với mọi G ∈ ABELIAN, với mọi a, b ∈ Carrier(G):
                 Op(G)(a, b) = Op(G)(b, a)
 
--- ===== z6.mfx =====
-import group.mfx
+-- ===== z6.mtx =====
+import group.mtx
 Z6 là một entity
 Z6 ∈ GROUP                                                     -- giả định
 

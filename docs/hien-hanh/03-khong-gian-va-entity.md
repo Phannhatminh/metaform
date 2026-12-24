@@ -7,17 +7,77 @@ object `Ontology`, tự giữ các entity của mình.
 
 Không có không gian gốc và không gian không lồng nhau.
 
-**Tri thức nền (đề xuất).** `And`, `SET` và các luật logic được viết một lần trong file. Mỗi không gian import file đó và tạo
-entity riêng của mình.
+**Tri thức nền (đề xuất).** `And` và các luật logic được viết một lần trong file. Mỗi không gian import file đó và tạo entity riêng của
+mình. `SET` không nằm trong file này, vì nó là [entity dựng sẵn](#entity-dựng-sẵn).
 
-## Mệnh đề và luật cũng là entity
+## Entity và fact
 
-Vai trò của một entity được nói bằng mệnh đề về entity đó, không bằng class của nó **(đề xuất)**. Một entity là luật không phải
-vì nó thuộc class `Rule`.
+Fact là một điều đã được khẳng định, dạng `x ∈ S`. Nó là một cặp hai `EntityId`, của `x` và của `S`. Nó không phải entity, và không có id
+riêng. Quan hệ nhiều bên cũng về dạng này, với `x` là một Tuple.
 
-**Có trong `EntityStore` không có nghĩa là được phép áp dụng.** Luật "nếu bob thuộc S thì ..." phải nhắc được "bob thuộc S" mà
-không khẳng định nó. Vì vậy "có những entity nào" và "mệnh đề nào được phép áp dụng" là hai thứ tách nhau, do `EntityStore` và
-`Applicable` giữ.
+```
+alice ∈ People
+(Lan, a, a_Lan) ∈ Projection
+s ∈ Applicable                  -- s là một statement
+```
+
+`EntityStore` giữ entity, `FactStore` giữ fact. Không có fact nghĩa là **chưa biết**, không phải "không thuộc".
+
+**"Alice is a Human"** là hai fact:
+
+```
+Human ∈ SET
+Alice ∈ Human
+```
+
+`Human` là một tập vì có fact `Human ∈ SET`, không phải vì có class riêng. Câu "Humans are Mammals" thì khác, nó là một luật: với mọi x, nếu
+`x ∈ Human` thì `x ∈ Mammal`.
+
+## `thuộc_về` là một quan hệ bình thường
+
+"Thuộc" cũng là một entity trong thế giới, ngang hàng với `Duyệt` hay `Projection`. Một `REL` là một `SET`, nên `thuộc_về` thuộc cả hai:
+
+```
+thuộc_về ∈ REL
+thuộc_về ∈ SET
+(thuộc_về, REL) ∈ thuộc_về
+```
+
+`x ∈ S` và `(x, S) ∈ thuộc_về` là hai fact riêng. Đi từ cái này sang cái kia là một bước suy luận, theo luật "`x ∈ S` khi và chỉ khi
+`(x, S) ∈ thuộc_về`". Không có gì tự đẻ ra mãi, vì [fact chỉ được ghi khi có lập luận dẫn tới nó](05-suy-luan-va-version.md).
+
+## Entity dựng sẵn
+
+`Ontology` của mỗi không gian tạo sẵn bốn entity, luôn mang số 1 đến 4, và ghi các fact đi kèm (chủ dự án duyệt 24/12):
+
+```
+#1 SET     #2 REL     #3 thuộc_về     #4 Applicable
+
+SET ∈ SET            REL ∈ SET
+thuộc_về ∈ REL       thuộc_về ∈ SET
+Applicable ∈ SET
+```
+
+Chúng là entity bình thường, chỉ khác ở chỗ biết trước `EntityId`. Cách này theo `World::bootstrap()` của bản `logic_execution_engine`.
+
+**Muốn ghi `x ∈ S` thì phải có `S ∈ SET` trước (đề xuất).** Nhờ vậy ghi nhầm như `People ∈ alice` bị chặn. Phép kiểm chạy trước khi ghi
+database. `FactStore` chỉ lưu, không kiểm điều này.
+
+## Statement cũng là entity
+
+Statement là mệnh đề hay luật. Nó là một entity, viết theo hướng AST và dựng bằng chính ngôn ngữ của mình. Gồm những loại nút nào thì
+tính lúc build. Viết statement bằng Tuple thì không hợp (chủ dự án nói 23/12).
+
+Vai trò của một entity được nói bằng fact về entity đó, không bằng class của nó **(đề xuất)**. Một entity là luật không phải vì nó
+thuộc class `Rule`.
+
+**`Applicable` là một tập hợp trong thế giới.** Statement `s` được phép áp dụng khi có fact `s ∈ Applicable`. Fact này được ghi, có lý do
+và bị xoá như mọi fact khác.
+
+`alice ∈ People` và "`s ∈ Applicable`, với `s` là statement alice ∈ People" là **hai fact khác nhau**. Ghi fact này không tự sinh ra fact kia.
+
+**Có trong `EntityStore` không có nghĩa là được khẳng định.** Luật "nếu bob thuộc S thì ..." phải nhắc được "bob thuộc S" mà không
+khẳng định nó. Statement nằm trong `EntityStore` mới chỉ là có statement đó.
 
 ## Các kiểu entity
 
@@ -31,16 +91,12 @@ Kiểu được chia theo cách xác định danh tính, tức là khi nào hai 
 - Declared mang một nhãn để in ra và vị trí khai báo. Cả hai không tính vào danh tính.
 - Mọi thành phần của một Tuple phải cùng một không gian. Tuple có ít hơn 2 thành phần là lỗi `TupleTooShort`.
 - Entity không đổi sau khi tạo.
-- Entity đã lưu thì không bị xoá, vì dữ liệu chỉ ghi thêm. Bỏ một mệnh đề là đưa nó ra khỏi `Applicable`, còn entity vẫn nằm
-  trong `EntityStore`.
+- Hai kiểu này đã có trong code. Statement dạng AST thì chưa.
+- Entity đã lưu thì không bị xoá. Thôi áp dụng một statement là xoá fact `s ∈ Applicable`, còn `s` vẫn nằm trong `EntityStore`.
 
 **Value (mở).** Ghi chú trước có kiểu thứ ba cho số, chuỗi, đúng hoặc sai, với hai giá trị bằng nhau là một entity. Code hiện
 không có. Có thêm không, gồm những loại nào, và là một kiểu hay nhiều kiểu thì chưa quyết. Ví dụ hợp đồng 5 tỉ ở
 [tài liệu 07](07-vi-du-mo-hinh-hoa.md) cần tới nó.
-
-**Cách viết mệnh đề thành Tuple (đề xuất).** Mệnh đề là một Tuple có đầu là một quan hệ hay một connective, ví dụ
-`(Mem, x, S)` cho `x ∈ S`, `(And, a, b)` cho "a và b". Biến là `(Var, k)` với k là một số. Các tài liệu ở đây viết theo lối
-`x ∈ S`, và cách ghi xuống thành Tuple thì chưa quyết.
 
 ## `EntityId`
 
@@ -58,11 +114,13 @@ Là cách các tầng khác trỏ tới một entity. Một số 64 bit gồm ha
 
 ## Trong code
 
-- Chỉ lớp kế thừa `EntityFactory` tạo được entity, nhờ `CreationKey`. `EntityStore` sẽ là lớp đó.
+- Chỉ lớp kế thừa `EntityFactory` tạo được entity, nhờ `CreationKey`. `EntityStore` là lớp đó.
 - Tầng trên xử lý từng kiểu qua `EntityVisitor`. Thêm một kiểu mới thì visitor nào thiếu sẽ không compile được.
 - Tên file C++ viết chữ thường hết, ví dụ `entityid.hpp`. Tên class giữ nguyên, ví dụ `EntityId`.
 
-**Nguồn:** [22/12, kiến trúc mới](../notes/2026-12-22-kien-truc-moi.md),
+**Nguồn:** [24/12, FactStore và database](../notes/2026-12-24-factstore-graph-database.md),
+[23/12, FactStore](../notes/2026-12-23-factstore.md),
+[22/12, kiến trúc mới](../notes/2026-12-22-kien-truc-moi.md),
 [22/12, kiến trúc tổng thể](../notes/2026-12-22-kien-truc-tong-the.md),
 [18/12, không gian](../notes/2026-12-18-khong-gian-tam-thoi.md), [03/12, runtime](../notes/2026-12-03-de-xuat-to-chuc-runtime.md),
 [17/12, mục 9](../notes/2026-12-17-kien-truc-he-thong.md).

@@ -1,9 +1,11 @@
 # 02. Kiến trúc
 
+`Log`, Inference và đường ghi chưa được thiết kế lại theo `FactStore`. Danh sách ở [tài liệu 08](08-ke-hoach-build.md#những-phần-bị-factstore-ảnh-hưởng).
+
 ## Sơ đồ
 
 ```
-    agent    agent    agent            file nguồn
+    agent    agent    agent            file .mtx
       │        │        │                  │ mtx
 ══════╪════════╪════════╪══════════════════╪═════════
       ▼        ▼        ▼                  ▼
@@ -23,8 +25,12 @@
         ┌─────────────────────────────────────────┐
         │ Ontology (mỗi không gian 1)             │
         │                                         │
+        │  ┌───────────────┐                      │
+        │  │ Graph         │                      │
+        │  └───────┬───────┘                      │
+        │          ▼                              │
         │  ┌───────────────┐   ┌───────────────┐  │
-        │  │ Applicable    │   │ Log           │  │
+        │  │ FactStore     │   │ Log           │  │
         │  └───────┬───────┘   └───────┬───────┘  │
         │          ▼                   ▼          │
         │  ┌───────────────────────────────────┐  │
@@ -65,14 +71,49 @@ Runtime làm công việc giống `PlatformRuntime` của BMMDL.
 
 ## Bên trong Ontology
 
-| Phần | Giữ gì |
-|---|---|
-| `EntityStore` | Có những entity nào |
-| `TupleIndex`, nằm trong `EntityStore` | Tìm Tuple theo thành phần, để cùng thành phần và cùng thứ tự thì không tạo trùng |
-| `Applicable` | Mệnh đề nào đang được phép áp dụng |
-| `Log` | Đã thêm, đã bỏ những gì |
+| Phần | Giữ gì | Ví dụ |
+|---|---|---|
+| `EntityStore` | Có những entity nào, gồm cả statement và chính `Applicable` | `A`, `GiámĐốc`, `ĐượcKý`, `Applicable`, luật `s` |
+| `TupleIndex`, nằm trong `EntityStore` | Tìm Tuple theo thành phần, để cùng thành phần và cùng thứ tự thì không tạo trùng | |
+| `FactStore` | Có những fact nào, dạng `x ∈ S` | `A ∈ GiámĐốc`, `s ∈ Applicable` |
+| `Graph` | Không giữ gì. Đọc `EntityStore` và `FactStore` như một graph | `Alice ──∈──▶ Human` |
+| `Log` | Các thao tác ghi, kèm lý do | ghi `A ∈ ĐượcKý`, vì luật `s` và `A ∈ GiámĐốc` |
 
-`Applicable` và `Log` nằm trên `EntityStore`: chúng chỉ giữ `EntityId`, còn entity thật nằm trong `EntityStore`.
+`FactStore` và `Log` nằm trên `EntityStore`: chúng chỉ giữ `EntityId`, còn entity thật nằm trong `EntityStore`. `Graph` đọc cả `FactStore` lẫn
+`EntityStore`.
+
+**`Applicable` không phải một phần của Ontology.** Nó là một tập hợp trong thế giới, như `People` hay `GROUP`, chứa những statement
+đang được phép áp dụng. Cả Ontology có một tập `Applicable` chung, không chia theo file. Xem
+[tài liệu 03](03-khong-gian-va-entity.md).
+
+## Graph trong bộ nhớ
+
+Tri thức trong Ontology là một graph. Mọi entity là đỉnh, kể cả quan hệ và Tuple. Có hai loại cạnh:
+
+```
+Alice ──∈──▶ Human ──∈──▶ SET
+
+(Lan, DM-5) ──∈──▶ Duyệt ──∈──▶ REL
+     ├──thành phần 1──▶ Lan
+     └──thành phần 2──▶ DM-5
+```
+
+| Cạnh | Ai giữ | Chiều xuôi | Chiều ngược |
+|---|---|---|---|
+| `∈` | `FactStore` | `Alice` thuộc những tập nào | `Human` có những ai |
+| Thành phần | `EntityStore` | Tuple gồm những gì | `Lan` nằm trong những Tuple nào |
+
+**Hai kho, một graph** (chủ dự án đồng ý 24/12). `EntityStore` giữ những gì được nhắc tới, và không bao giờ xoá. `FactStore` giữ những gì được
+khẳng định, và xoá được. Vì khác nhau như vậy nên hai kho không gộp làm một. `Graph` là lớp mỏng chỉ để đọc, nằm trên cả hai.
+
+Nhờ có đủ hai chiều mà đi được từ bất kỳ đỉnh nào. "Lan đã duyệt những gì" được tìm như sau:
+
+```
+Lan → các Tuple có Lan ở vị trí 1 → giữ những cái ∈ Duyệt → lấy vị trí 2
+```
+
+Quan hệ không phải là nhãn của cạnh, như `Lan ──Duyệt──▶ DM-5`. Vẽ như vậy thì không nói được `Duyệt ∈ REL`, và quan hệ ba bên không vẽ
+thẳng được.
 
 ## Một tiến trình chạy thường trực
 
@@ -90,11 +131,12 @@ Agent hỏi API, API hỏi Runtime, Runtime đọc Ontology rồi trả lời. N
 Mọi lần ghi đi cùng một đường, dù đến từ agent hay từ file:
 
 1. Runtime giữ khoá ghi của Ontology đó. Mỗi Ontology có khoá riêng, và mỗi lúc chỉ một lần ghi được chạy.
-2. Inference kiểm. Sai thì báo lỗi, dừng.
+2. Inference kiểm. Sai thì báo lỗi, dừng. Điều kiện `S ∈ SET` ở [tài liệu 03](03-khong-gian-va-entity.md#entity-dựng-sẵn) cũng
+   được kiểm ở đây, trước khi ghi database **(đề xuất)**.
 3. Persistence ghi database trong một transaction. Lỗi thì dừng.
-4. Ontology nhận kết quả, rồi Runtime nhả khoá.
+4. Ontology nhận kết quả, rồi Runtime nhả khoá. Fact vào `FactStore`, thao tác kèm lý do vào `Log` **(đề xuất)**.
 
-Dừng ở bước nào thì Runtime cũng nhả khoá, và những gì đang được phép áp dụng vẫn như cũ.
+Dừng ở bước nào thì Runtime cũng nhả khoá, và `FactStore` vẫn như cũ.
 
 **Vì sao ghi database trước.** Điều đã báo là xong không bị mất khi chương trình sập, và không agent nào dựa vào một điều mà
 database chưa có. Cái giá là mỗi lần ghi phải chờ database. Cái giá đó chấp nhận được, vì LLM nghĩ một bước tính bằng giây, còn
@@ -105,23 +147,47 @@ một lần ghi thường tính bằng mili giây. Con số này chưa được 
 ## Ba nguyên tắc
 
 - Chỉ Ontology giữ tri thức đang dùng. Các phần khác không giữ bản riêng.
-- Không có đường nào vào Applicable mà không qua Inference. Tiên đề và luật được đặt ra thì không cần tiền đề, nhưng vẫn đi qua
-  cùng cửa đó.
-- Dữ liệu chỉ ghi thêm, không sửa, không xoá, nên lúc nào cũng xem lại được quá khứ.
+- Không có fact nào vào `FactStore` mà không qua Inference, kể cả `s ∈ Applicable`. Tiên đề và luật được đặt ra thì không cần tiền
+  đề, nhưng vẫn đi qua cùng cửa đó. Nói theo `FactStore` như vậy là **(đề xuất)**; bản chốt 22/12 nói về `Applicable`.
+  Ngoại lệ là các fact đi kèm [entity dựng sẵn](03-khong-gian-va-entity.md#entity-dựng-sẵn).
+- Entity chỉ thêm, không sửa, không xoá. Fact thì mất khi lý do ghi nó bị xoá.
 
 ## Database
 
-Chủ dự án quyết làm Ontology trước, rồi mới tới database. Dùng loại nào thì **(mở)**. Ngày
-03/12 chủ dự án từng nghĩ tới graph database, hoặc database nói chung. Những đề xuất đã có:
+Database lưu các entity và các fact (chủ dự án nói 23/12). `s ∈ Applicable` là một fact nên cũng được lưu như mọi fact khác. File
+nguồn không nằm trong database.
 
-- **SQLite (đề xuất).** Nhúng thẳng vào chương trình, có transaction, và chỉ có một tiến trình ghi nên không vướng giới hạn một
-  bên ghi của nó. Mỗi không gian có thể là một file.
-- **Hai phần dữ liệu (đề xuất).** Một phần ghi các entity theo số thứ tự: Declared kèm nhãn và nơi khai báo, Tuple chỉ ghi số của
-  các thành phần. Một phần ghi các thay đổi: ở version nào, file nào, mục nào được thêm hay bị bỏ. Kèm theo là thông tin từng
-  version, text hiện tại và diff của file.
-- **Nạp lại (đề xuất).** Đọc entity theo số thứ tự thì thành phần luôn có trước Tuple dùng nó, và ra đúng `EntityId` cũ.
-  Applicable không cần lưu, vì dựng lại được từ các thay đổi.
+**Dùng graph database** (chủ dự án chốt 24/12), làm sau Ontology.
 
-**Nguồn:** [22/12, kiến trúc tổng thể](../notes/2026-12-22-kien-truc-tong-the.md),
+Persistence nói chuyện với database qua một interface. Mỗi database có một adapter, nên có thể có cả bản graph lẫn bản SQLite:
+
+```
+Persistence ──▶ DatabaseAdapter  (interface)
+                       ▲
+            ┌──────────┴──────────┐
+  LadybugDatabaseAdapter   SQLiteDatabaseAdapter
+            │                     │
+            ▼                     ▼
+        LadybugDB               SQLite
+```
+
+Database nào được dùng thì chọn bằng cấu hình lúc khởi động. Thêm một database là viết thêm một adapter rồi build lại.
+
+Những đề xuất chưa duyệt:
+
+- **LadybugDB (đề xuất).** Là graph database nhúng thẳng vào chương trình, có API C++, nhiều bên đọc và một bên ghi. Chưa tới 1.0 nên phải
+  ghim phiên bản. Làm adapter này trước, bản SQLite sau. Chưa chạy thử.
+- **Interface có hai việc (đề xuất).** `load` đọc hết lên lúc khởi động, `commit` ghi trọn một lần ghi hoặc không ghi gì. Lúc chạy, mọi
+  câu hỏi được trả lời từ bộ nhớ.
+- **Mỗi không gian một database (đề xuất).**
+- **Lưu cả `Log` (đề xuất).** Không có nó thì sau khi khởi động lại, xoá một lý do sẽ không biết fact nào phải mất theo.
+- **Nạp lại entity (đề xuất).** Đọc entity theo số thứ tự thì thành phần luôn có trước Tuple dùng nó, và ra đúng `EntityId` cũ.
+- **Entity còn lại sau một lần ghi hỏng (đề xuất).** Lần ghi sau lưu luôn chúng, để số thứ tự trong database không bị hụt.
+
+Code của interface và phác thảo cách lưu ở [ghi chú 24/12](../notes/2026-12-24-factstore-graph-database.md#7-database).
+
+**Nguồn:** [24/12, FactStore và database](../notes/2026-12-24-factstore-graph-database.md),
+[23/12, FactStore](../notes/2026-12-23-factstore.md),
+[22/12, kiến trúc tổng thể](../notes/2026-12-22-kien-truc-tong-the.md),
 [22/12, kiến trúc mới](../notes/2026-12-22-kien-truc-moi.md), [17/12](../notes/2026-12-17-kien-truc-he-thong.md),
 phiên chat ngày 22/12 cho phần database.
