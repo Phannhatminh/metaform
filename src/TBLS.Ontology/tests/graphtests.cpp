@@ -2,24 +2,24 @@
 
 #include "meta/core/errorcode.hpp"
 #include "meta/metamodel/entityid.hpp"
+#include "meta/ontology/adjacencyfactstore.hpp"
 #include "meta/ontology/entitystore.hpp"
-#include "meta/ontology/factstore.hpp"
 #include "meta/ontology/graph.hpp"
 #include "meta/testing/check.hpp"
 
 using meta::core::ErrorCode;
 using meta::metamodel::EntityId;
+using meta::ontology::AdjacencyFactStore;
 using meta::ontology::Edge;
 using meta::ontology::EdgeKind;
 using meta::ontology::EntityStore;
-using meta::ontology::FactStore;
 using meta::ontology::Graph;
 
 using Edges = std::vector<Edge>;
 
 void Edges_TupleInRelation_AreSeenFromEveryNode() {
   EntityStore entities(1);
-  FactStore facts(entities);
+  AdjacencyFactStore facts(entities);
   Graph graph(entities, facts);
   EntityId lan = entities.declare("Lan"), dm5 = entities.declare("DM-5");
   EntityId approved = entities.declare("Duyệt");
@@ -39,7 +39,7 @@ void Edges_TupleInRelation_AreSeenFromEveryNode() {
 
 void EdgesTo_RepeatedComponent_HasOneEdgePerPosition() {
   EntityStore entities(1);
-  FactStore facts(entities);
+  AdjacencyFactStore facts(entities);
   Graph graph(entities, facts);
   EntityId a = entities.declare("a"), b = entities.declare("b");
   EntityId ba = entities.tuple({b, a});
@@ -51,7 +51,7 @@ void EdgesTo_RepeatedComponent_HasOneEdgePerPosition() {
 
 void Edges_FactRemoved_OnlyMemberOfDisappears() {
   EntityStore entities(1);
-  FactStore facts(entities);
+  AdjacencyFactStore facts(entities);
   Graph graph(entities, facts);
   EntityId a = entities.declare("a"), b = entities.declare("b"), r = entities.declare("R");
   EntityId pair = entities.tuple({a, b});
@@ -63,7 +63,7 @@ void Edges_FactRemoved_OnlyMemberOfDisappears() {
 
 void Walk_WhatDidLanApprove_FindsOnlyApproved() {
   EntityStore entities(1);
-  FactStore facts(entities);
+  AdjacencyFactStore facts(entities);
   Graph graph(entities, facts);
   EntityId lan = entities.declare("Lan"), hoang = entities.declare("Hoàng");
   EntityId dm5 = entities.declare("DM-5"), dm8 = entities.declare("DM-8");
@@ -84,7 +84,7 @@ void Walk_WhatDidLanApprove_FindsOnlyApproved() {
 
 void Edges_UnknownNode_ThrowsUnknownEntity() {
   EntityStore entities(1);
-  FactStore facts(entities);
+  AdjacencyFactStore facts(entities);
   Graph graph(entities, facts);
   META_CHECK_THROWS_CODE(graph.edgesFrom(EntityId()), ErrorCode::UnknownEntity);
   META_CHECK_THROWS_CODE(graph.edgesTo(EntityId::make(1, 1)), ErrorCode::UnknownEntity);

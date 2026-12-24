@@ -3,22 +3,30 @@
 
 #include "meta/core/errorcode.hpp"
 #include "meta/metamodel/entityid.hpp"
+#include "meta/ontology/adjacencyfactstore.hpp"
 #include "meta/ontology/entitystore.hpp"
 #include "meta/ontology/factstore.hpp"
 #include "meta/testing/check.hpp"
 
 using meta::core::ErrorCode;
 using meta::metamodel::EntityId;
+using meta::ontology::AdjacencyFactStore;
 using meta::ontology::EntityStore;
 using meta::ontology::FactStore;
 
-static_assert(!std::is_copy_constructible_v<FactStore>);
+// Every test here is the contract of FactStore, not of one implementation. A new implementation adds
+// one line to main.
+
+static_assert(std::is_abstract_v<FactStore>);
+static_assert(!std::is_copy_constructible_v<AdjacencyFactStore>);
 
 using Ids = std::vector<EntityId>;
 
+template <class Store>
 void Contains_NothingAdded_IsFalse() {
   EntityStore entities(1);
-  FactStore facts(entities);
+  Store store(entities);
+  FactStore& facts = store;
   EntityId alice = entities.declare("Alice"), human = entities.declare("Human");
   // Having the pair as an entity does not assert it.
   entities.tuple({alice, human});
@@ -27,9 +35,11 @@ void Contains_NothingAdded_IsFalse() {
   META_CHECK(facts.sets(alice).empty());
 }
 
+template <class Store>
 void Add_NewFact_IsFoundFromBothSides() {
   EntityStore entities(1);
-  FactStore facts(entities);
+  Store store(entities);
+  FactStore& facts = store;
   EntityId alice = entities.declare("Alice"), human = entities.declare("Human");
   META_CHECK(facts.add({alice, human}));
   META_CHECK(facts.contains({alice, human}));
@@ -38,9 +48,11 @@ void Add_NewFact_IsFoundFromBothSides() {
   META_CHECK(facts.sets(alice) == Ids{human});
 }
 
+template <class Store>
 void Add_SameFactTwice_KeepsOne() {
   EntityStore entities(1);
-  FactStore facts(entities);
+  Store store(entities);
+  FactStore& facts = store;
   EntityId alice = entities.declare("Alice"), human = entities.declare("Human");
   META_CHECK(facts.add({alice, human}));
   META_CHECK(!facts.add({alice, human}));
@@ -49,9 +61,11 @@ void Add_SameFactTwice_KeepsOne() {
   META_CHECK(!facts.contains({alice, human}));
 }
 
+template <class Store>
 void Add_UnknownSide_ThrowsAndChangesNothing() {
   EntityStore entities(1), other(2);
-  FactStore facts(entities);
+  Store store(entities);
+  FactStore& facts = store;
   EntityId alice = entities.declare("Alice");
   for (EntityId bad : {EntityId(), other.declare("Human"), EntityId::make(1, 99)}) {
     META_CHECK_THROWS_CODE(facts.add({alice, bad}), ErrorCode::UnknownEntity);
@@ -63,9 +77,11 @@ void Add_UnknownSide_ThrowsAndChangesNothing() {
   META_CHECK(facts.members(alice).empty());
 }
 
+template <class Store>
 void Remove_OneFact_LeavesTheOthers() {
   EntityStore entities(1);
-  FactStore facts(entities);
+  Store store(entities);
+  FactStore& facts = store;
   EntityId alice = entities.declare("Alice"), bob = entities.declare("Bob");
   EntityId human = entities.declare("Human"), staff = entities.declare("Staff");
   facts.add({alice, human});
@@ -80,9 +96,11 @@ void Remove_OneFact_LeavesTheOthers() {
   META_CHECK(facts.add({alice, human}));
 }
 
+template <class Store>
 void Lists_AnyInsertionOrder_AreOrderedById() {
   EntityStore entities(1);
-  FactStore facts(entities);
+  Store store(entities);
+  FactStore& facts = store;
   EntityId set = entities.declare("S");
   Ids elements;
   for (int i = 0; i < 100; ++i) elements.push_back(entities.declare("x"));
@@ -94,9 +112,11 @@ void Lists_AnyInsertionOrder_AreOrderedById() {
   META_CHECK(facts.sets(set) == elements);
 }
 
+template <class Store>
 void Add_MembershipAsRelation_IsAnOrdinaryFact() {
   EntityStore entities(1);
-  FactStore facts(entities);
+  Store store(entities);
+  FactStore& facts = store;
   EntityId rel = entities.declare("REL"), in = entities.declare("thuộc_về");
   EntityId pair = entities.tuple({in, rel});
   facts.add({in, rel});
@@ -108,13 +128,18 @@ void Add_MembershipAsRelation_IsAnOrdinaryFact() {
   META_CHECK(facts.contains({pair, in}));
 }
 
+template <class Store>
+void runContract() {
+  META_RUN(Contains_NothingAdded_IsFalse<Store>);
+  META_RUN(Add_NewFact_IsFoundFromBothSides<Store>);
+  META_RUN(Add_SameFactTwice_KeepsOne<Store>);
+  META_RUN(Add_UnknownSide_ThrowsAndChangesNothing<Store>);
+  META_RUN(Remove_OneFact_LeavesTheOthers<Store>);
+  META_RUN(Lists_AnyInsertionOrder_AreOrderedById<Store>);
+  META_RUN(Add_MembershipAsRelation_IsAnOrdinaryFact<Store>);
+}
+
 int main() {
-  META_RUN(Contains_NothingAdded_IsFalse);
-  META_RUN(Add_NewFact_IsFoundFromBothSides);
-  META_RUN(Add_SameFactTwice_KeepsOne);
-  META_RUN(Add_UnknownSide_ThrowsAndChangesNothing);
-  META_RUN(Remove_OneFact_LeavesTheOthers);
-  META_RUN(Lists_AnyInsertionOrder_AreOrderedById);
-  META_RUN(Add_MembershipAsRelation_IsAnOrdinaryFact);
+  runContract<AdjacencyFactStore>();
   return meta::testing::finish();
 }

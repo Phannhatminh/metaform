@@ -1,6 +1,6 @@
 add_library(meta_ontology STATIC
+  src/adjacencyfactstore.cpp
   src/entitystore.cpp
-  src/factstore.cpp
   src/graph.cpp
   src/ontology.cpp
   src/tupleindex.cpp

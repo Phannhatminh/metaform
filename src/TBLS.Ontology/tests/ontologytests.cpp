@@ -1,15 +1,20 @@
+#include <memory>
 #include <type_traits>
 #include <vector>
 
 #include "meta/core/errorcode.hpp"
 #include "meta/metamodel/entityid.hpp"
+#include "meta/ontology/adjacencyfactstore.hpp"
 #include "meta/ontology/ontology.hpp"
 #include "meta/testing/check.hpp"
 
 using meta::core::ErrorCode;
 using meta::metamodel::EntityId;
+using meta::ontology::AdjacencyFactStore;
 using meta::ontology::Edge;
 using meta::ontology::EdgeKind;
+using meta::ontology::EntityStore;
+using meta::ontology::FactStore;
 using meta::ontology::Ontology;
 using meta::ontology::SystemEntities;
 
@@ -55,6 +60,17 @@ void Facts_AliceIsAHuman_IsReadFromTheGraph() {
              (std::vector<Edge>{{EdgeKind::MemberOf, human, ontology.system().set}}));
 }
 
+void Open_WithFactory_UsesTheStoreItMakes() {
+  const FactStore* made = nullptr;
+  Ontology ontology(1, [&made](const EntityStore& entities) {
+    auto store = std::make_unique<AdjacencyFactStore>(entities);
+    made = store.get();
+    return store;
+  });
+  META_CHECK(&ontology.facts() == made);
+  META_CHECK_EQ(ontology.facts().members(ontology.system().set).size(), 4u);
+}
+
 void Spaces_TwoOpen_DoNotShareEntities() {
   Ontology first(1), second(2);
   META_CHECK(!first.entities().contains(second.system().set));
@@ -66,6 +82,7 @@ int main() {
   META_RUN(Open_AnySpace_NumbersSystemEntitiesOneToFour);
   META_RUN(Open_NewSpace_AssertsOnlyWhatTheyAre);
   META_RUN(Facts_AliceIsAHuman_IsReadFromTheGraph);
+  META_RUN(Open_WithFactory_UsesTheStoreItMakes);
   META_RUN(Spaces_TwoOpen_DoNotShareEntities);
   return meta::testing::finish();
 }

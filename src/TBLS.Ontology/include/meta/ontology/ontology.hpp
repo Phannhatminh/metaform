@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include <memory>
 
 #include "meta/metamodel/entityid.hpp"
 #include "meta/ontology/entitystore.hpp"
@@ -21,8 +22,10 @@ struct SystemEntities {
 // to 4 in the order above, and asserts what they are. It does not check reasoning and does not lock.
 class Ontology {
  public:
-  // `space` as in EntityStore.
+  // `space` as in EntityStore. Facts are kept in an AdjacencyFactStore.
   explicit Ontology(std::uint32_t space);
+  // Facts are kept in the store that `makeFacts` returns, which must not be null.
+  Ontology(std::uint32_t space, const FactStoreFactory& makeFacts);
 
   // The facts and the graph refer to the entities beside them, so an ontology stays where it is.
   Ontology(const Ontology&) = delete;
@@ -39,7 +42,7 @@ class Ontology {
  private:
   // The order matters: each one refers to those before it.
   EntityStore entities_;
-  FactStore facts_;
+  const std::unique_ptr<FactStore> facts_;
   Graph graph_;
   SystemEntities system_;
 };

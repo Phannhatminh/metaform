@@ -1,4 +1,4 @@
-#include "meta/ontology/factstore.hpp"
+#include "meta/ontology/adjacencyfactstore.hpp"
 
 #include <algorithm>
 
@@ -27,9 +27,9 @@ std::vector<EntityId> list(const Index& index, EntityId from) {
 
 }  // namespace
 
-FactStore::FactStore(const EntityStore& entities) : entities_(entities) {}
+AdjacencyFactStore::AdjacencyFactStore(const EntityStore& entities) : entities_(entities) {}
 
-bool FactStore::add(Fact fact) {
+bool AdjacencyFactStore::add(Fact fact) {
   // get throws ENT002 for an id this space does not have.
   entities_.get(fact.element);
   entities_.get(fact.set);
@@ -43,19 +43,23 @@ bool FactStore::add(Fact fact) {
   return true;
 }
 
-bool FactStore::remove(Fact fact) {
+bool AdjacencyFactStore::remove(Fact fact) {
   if (!erase(members_, fact.set, fact.element)) return false;
   erase(sets_, fact.element, fact.set);
   return true;
 }
 
-bool FactStore::contains(Fact fact) const {
+bool AdjacencyFactStore::contains(Fact fact) const {
   auto it = members_.find(fact.set);
   return it != members_.end() && it->second.contains(fact.element);
 }
 
-std::vector<EntityId> FactStore::members(EntityId set) const { return list(members_, set); }
+std::vector<EntityId> AdjacencyFactStore::members(EntityId set) const {
+  return list(members_, set);
+}
 
-std::vector<EntityId> FactStore::sets(EntityId element) const { return list(sets_, element); }
+std::vector<EntityId> AdjacencyFactStore::sets(EntityId element) const {
+  return list(sets_, element);
+}
 
 }  // namespace meta::ontology
